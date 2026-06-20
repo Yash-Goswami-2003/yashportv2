@@ -170,22 +170,16 @@ const CERTIFICATIONS = [
 export default function LandingPage() {
   const [activeCategory, setActiveCategory] = useState("all")
   const [copiedText, setCopiedText] = useState("")
-  const [selectedProjectTab, setSelectedProjectTab] = useState("sdui")
-  
-  // States for yg-sdui-forms Interactive Simulation
-  const [sduiSchemaIndex, setSduiSchemaIndex] = useState(0)
-  const [formData, setFormData] = useState({})
-  const [submittedForm, setSubmittedForm] = useState(null)
-
-  // States for SlideCraft AI Simulation
-  const [slidecraftPrompt, setSlidecraftPrompt] = useState("Future of AI-driven User Interfaces")
-  const [slidecraftSlides, setSlidecraftSlides] = useState([
-    { title: "AI-driven Interfaces", points: ["Context-aware layouts adaptive to user intent", "Real-time components generated on-the-fly", "Drastically reduced time-to-value for end-users"] },
-    { title: "Generative UI Architecture", points: ["Vibe-based prompting to JSON Schemas", "Dynamic validation and hydration models", "Seamless backend data sync with zero-latency updates"] },
-    { title: "The Next Era", points: ["Complete automation of routine form generation", "Conversational workflows replacing static menus", "Hyper-personalized user experiences"] }
-  ])
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0)
-  const [isGeneratingSlides, setIsGeneratingSlides] = useState(false)
+  // Refs and hooks for Horizontal Scrolling Skills Section Marquees
+  const skillsTargetRef = useRef(null)
+  const { scrollYProgress: skillsScrollProgress } = useScroll({
+    target: skillsTargetRef,
+    offset: ["start end", "end start"]
+  })
+  // Transform scroll position into horizontal translation offsets
+  const skillRow1X = useTransform(skillsScrollProgress, [0, 1], ["0%", "-25%"])
+  const skillRow2X = useTransform(skillsScrollProgress, [0, 1], ["-25%", "0%"])
+  const skillRow3X = useTransform(skillsScrollProgress, [0, 1], ["-5%", "-30%"])
 
   // Contact Form State
   const [contactName, setContactName] = useState("")
@@ -193,7 +187,7 @@ export default function LandingPage() {
   const [contactMessage, setContactMessage] = useState("")
   const [formSent, setFormSent] = useState(false)
 
-  // Scroll Progress Hooks
+  // Scroll Progress Hooks for Page progress
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 })
 
@@ -204,83 +198,10 @@ export default function LandingPage() {
   const heroOpacity = useTransform(scrollY, [0, 400], [1, 0])
   const heroScale = useTransform(scrollY, [0, 400], [1, 0.9])
 
-  // Custom schemas for yg-sdui-forms simulator
-  const SDUI_SCHEMAS = [
-    {
-      name: "Contact Request",
-      schema: {
-        title: "Contact Yash",
-        fields: [
-          { name: "senderName", label: "Your Name", type: "text", placeholder: "Yash Goswami", required: true },
-          { name: "inquiryType", label: "Purpose", type: "select", options: ["Hiring", "Collaboration", "General Info"] },
-          { name: "urgency", label: "Urgency Level", type: "radio", options: ["High", "Normal"] }
-        ]
-      }
-    },
-    {
-      name: "Project Feedback",
-      schema: {
-        title: "Rate my Portfolio",
-        fields: [
-          { name: "rating", label: "Design Rating", type: "select", options: ["10/10 - Amazing!", "9/10 - Great", "8/10 - Nice"] },
-          { name: "favoriteFeature", label: "Favorite Feature", type: "text", placeholder: "Scroll Timeline / Live Demos", required: false },
-          { name: "message", label: "Notes", type: "textarea", placeholder: "Love the interactive simulator!" }
-        ]
-      }
-    }
-  ]
-
   const handleCopy = (text, label) => {
     navigator.clipboard.writeText(text)
     setCopiedText(label)
     setTimeout(() => setCopiedText(""), 2000)
-  }
-
-  // Handle SDUI simulated form submit
-  const handleSduiSubmit = (e) => {
-    e.preventDefault()
-    setSubmittedForm(formData)
-    setTimeout(() => {
-      setSubmittedForm(null)
-      setFormData({})
-    }, 4000)
-  }
-
-  // Handle SlideCraft prompt simulation
-  const handleSlideCraftGenerate = () => {
-    setIsGeneratingSlides(true)
-    setTimeout(() => {
-      // Create customized slides based on prompt
-      const generated = [
-        {
-          title: slidecraftPrompt || "Custom Slide Deck",
-          points: [
-            `Tailored briefing on: ${slidecraftPrompt || "Innovative tech trends"}`,
-            "Leveraging LLMs to craft contextual, high-impact structures",
-            "Synthesized slide outlines mapped directly from prompt vectors"
-          ]
-        },
-        {
-          title: "Technical Integration",
-          points: [
-            "Parsed JSON outputs powered by Google Gemini 2.5 Flash API",
-            "IndexedDB local cache layers enabling sub-50ms offline loads",
-            "Clean layout distribution algorithms for optimal readability"
-          ]
-        },
-        {
-          title: "Next Steps",
-          points: [
-            "Exportable PDF and PPTX slide components",
-            "Real-time team collaboration hubs",
-            "Adaptive dark/light canvas styling modes"
-          ]
-        }
-      ]
-      setSlidecraftSlides(generated)
-      setCurrentSlideIndex(0)
-      setIsGeneratingSlides(false)
-    }, 1500)
   }
 
   const handleContactSubmit = (e) => {
@@ -657,476 +578,295 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Projects Showcase & Interactive Simulator */}
+      {/* Projects Showcase Case Studies */}
       <section id="projects" className="py-24 px-4 max-w-6xl mx-auto relative z-10">
         <div className="text-center mb-16">
           <h2 className="text-xs font-bold uppercase tracking-widest text-neon-pink">My Creations</h2>
-          <h3 className="text-3xl md:text-5xl font-extrabold text-white mt-2">Projects & Interactive Demos</h3>
+          <h3 className="text-3xl md:text-5xl font-extrabold text-white mt-2">Technical Case Studies</h3>
           <p className="text-gray-400 text-sm md:text-base max-w-2xl mx-auto mt-4">
-            Don't just read about my projects—test them live! Interact with the Server-Driven UI simulator or slide generation model below.
+            A deep dive into system architectures, engineering challenges, and custom solutions.
           </p>
         </div>
 
-        {/* Tab Selectors */}
-        <div className="flex justify-center mb-10">
-          <div className="flex p-1 bg-obsidian-900 border border-white/5 rounded-xl">
-            <button
-              onClick={() => setSelectedProjectTab("sdui")}
-              className={`px-6 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${
-                selectedProjectTab === "sdui"
-                  ? "bg-gradient-to-r from-neon-teal to-neon-violet text-obsidian-950 shadow-md"
-                  : "text-gray-400 hover:text-white"
-              }`}
-            >
-              <Code className="w-4 h-4" />
-              yg-sdui-forms
-            </button>
-            <button
-              onClick={() => setSelectedProjectTab("slidecraft")}
-              className={`px-6 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${
-                selectedProjectTab === "slidecraft"
-                  ? "bg-gradient-to-r from-neon-teal to-neon-violet text-obsidian-950 shadow-md"
-                  : "text-gray-400 hover:text-white"
-              }`}
-            >
-              <Sparkles className="w-4 h-4" />
-              SlideCraft AI
-            </button>
-          </div>
-        </div>
-
-        {/* Dynamic Project Details & Interactive Play Space */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
           
-          {/* Project Details Panel */}
-          <div className="lg:col-span-5 flex flex-col justify-between bg-obsidian-900/60 border border-white/5 rounded-3xl p-6 md:p-8 backdrop-blur-sm">
-            <AnimatePresence mode="wait">
-              {selectedProjectTab === "sdui" ? (
-                <motion.div
-                  key="sdui-details"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.3 }}
+          {/* Case Study 1: yg-sdui-forms */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="bg-obsidian-900/80 border border-white/5 rounded-3xl p-8 backdrop-blur-sm flex flex-col justify-between hover:border-neon-teal/30 hover:shadow-[0_0_20px_rgba(0,221,255,0.05)] transition-all duration-300"
+          >
+            <div>
+              <div className="flex justify-between items-start">
+                <span className="text-xs font-bold font-mono text-neon-teal px-3 py-1 bg-neon-teal/10 rounded-full border border-neon-teal/20">
+                  Open Source NPM Package
+                </span>
+                <a 
+                  href="https://www.npmjs.com/" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="p-2 bg-obsidian-950 rounded-lg border border-white/5 text-gray-400 hover:text-neon-teal hover:border-neon-teal/25 transition-all"
                 >
-                  <span className="text-xs font-bold font-mono text-neon-teal px-3 py-1 bg-neon-teal/10 rounded-full border border-neon-teal/20">
-                    {PROJECTS[0].badge}
-                  </span>
-                  <h4 className="text-3xl font-extrabold text-white mt-4">{PROJECTS[0].title}</h4>
-                  <h5 className="text-base text-gray-400 font-semibold mt-1">{PROJECTS[0].subtitle}</h5>
-                  <p className="text-gray-400 text-sm mt-4 leading-relaxed">
-                    {PROJECTS[0].description}
-                  </p>
-                  <ul className="mt-6 space-y-3.5 text-gray-400 text-sm">
-                    {PROJECTS[0].bullets.map((bullet, idx) => (
-                      <li key={idx} className="flex gap-2 items-start">
-                        <span className="w-1.5 h-1.5 rounded-full bg-neon-teal mt-2 shrink-0" />
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-8 flex flex-wrap gap-2">
-                    {PROJECTS[0].tech.map((t, idx) => (
-                      <span key={idx} className="px-2.5 py-1 bg-obsidian-950 text-xs font-semibold text-gray-400 rounded-md">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-8 pt-6 border-t border-white/5">
-                    <a
-                      href={PROJECTS[0].link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-neon-teal hover:text-white transition-colors"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      View on NPM Registry
-                    </a>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="slidecraft-details"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <span className="text-xs font-bold font-mono text-neon-violet px-3 py-1 bg-neon-violet/10 rounded-full border border-neon-violet/20">
-                    {PROJECTS[1].badge}
-                  </span>
-                  <h4 className="text-3xl font-extrabold text-white mt-4">{PROJECTS[1].title}</h4>
-                  <h5 className="text-base text-gray-400 font-semibold mt-1">{PROJECTS[1].subtitle}</h5>
-                  <p className="text-gray-400 text-sm mt-4 leading-relaxed">
-                    {PROJECTS[1].description}
-                  </p>
-                  <ul className="mt-6 space-y-3.5 text-gray-400 text-sm">
-                    {PROJECTS[1].bullets.map((bullet, idx) => (
-                      <li key={idx} className="flex gap-2 items-start">
-                        <span className="w-1.5 h-1.5 rounded-full bg-neon-violet mt-2 shrink-0" />
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-8 flex flex-wrap gap-2">
-                    {PROJECTS[1].tech.map((t, idx) => (
-                      <span key={idx} className="px-2.5 py-1 bg-obsidian-950 text-xs font-semibold text-gray-400 rounded-md">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-8 pt-6 border-t border-white/5">
-                    <button
-                      onClick={() => document.getElementById("contact").scrollIntoView({ behavior: 'smooth' })}
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-neon-violet hover:text-white transition-colors"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      Inquire about Live Access
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Interactive Play Panel */}
-          <div className="lg:col-span-7 bg-obsidian-950 border border-white/5 rounded-3xl overflow-hidden min-h-[450px] flex flex-col justify-between shadow-2xl relative">
-            <div className="bg-obsidian-900 px-6 py-4 border-b border-white/5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-3.5 h-3.5 rounded-full bg-neon-teal/20 flex items-center justify-center">
-                  <Play className="w-2 h-2 text-neon-teal fill-neon-teal" />
-                </div>
-                <span className="text-xs text-white font-mono font-bold tracking-wider">LIVE INTERACTIVE PLAYGROUND</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
               </div>
-              <span className="text-[10px] text-gray-500 font-mono">sandbox_env_v1.0</span>
+              <h4 className="text-2xl md:text-3xl font-extrabold text-white mt-6">yg-sdui-forms</h4>
+              <h5 className="text-sm text-gray-400 font-semibold mt-1">Configurable React Form Engine</h5>
+              
+              <p className="text-gray-400 text-sm mt-5 leading-relaxed">
+                Architected a Server-Driven UI (SDUI) form rendering engine that dynamic-maps layout layers from client code via JSON schemas, reducing deployment cycles by 60%.
+              </p>
+
+              <div className="mt-8 space-y-4">
+                <div className="bg-obsidian-950/60 border border-white/5 rounded-2xl p-4">
+                  <span className="text-[10px] text-neon-teal font-mono font-bold tracking-widest block uppercase">// THE CHALLENGE</span>
+                  <p className="text-xs text-gray-400 mt-2 leading-relaxed">
+                    Preventing component-wide redraw cascades during localized nested object validation in deep JSON form trees (e.g. cascading drop-down selectors).
+                  </p>
+                </div>
+
+                <div className="bg-obsidian-950/60 border border-white/5 rounded-2xl p-4">
+                  <span className="text-[10px] text-cyber-green font-mono font-bold tracking-widest block uppercase">// THE ARCHITECTURE & SOL</span>
+                  <p className="text-xs text-gray-400 mt-2 leading-relaxed">
+                    Built a custom component dictionary mapped to JSON-schema schemas. Optimized rendering by using React Hook Form's `useWatch` for selective field-value dependency tracking, avoiding unnecessary re-renders by 40%.
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div className="p-6 md:p-8 flex-1 flex flex-col justify-center">
-              <AnimatePresence mode="wait">
-                {/* yg-sdui-forms Playground */}
-                {selectedProjectTab === "sdui" && (
-                  <motion.div
-                    key="sdui-playground"
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    className="grid grid-cols-1 md:grid-cols-12 gap-6 h-full items-stretch"
-                  >
-                    {/* JSON Schema Code View */}
-                    <div className="md:col-span-5 bg-obsidian-900 border border-white/5 rounded-2xl p-4 flex flex-col justify-between font-mono text-[11px] overflow-x-auto text-gray-400">
-                      <div>
-                        <div className="flex items-center justify-between pb-2 border-b border-white/5 mb-3">
-                          <span className="text-[10px] text-gray-500 uppercase tracking-widest font-bold font-sans">1. Choose Schema</span>
-                        </div>
-                        <div className="flex gap-2 mb-4">
-                          {SDUI_SCHEMAS.map((sc, sIdx) => (
-                            <button
-                              key={sIdx}
-                              onClick={() => {
-                                setSduiSchemaIndex(sIdx)
-                                setFormData({})
-                              }}
-                              className={`px-2 py-1 text-[10px] rounded-md font-semibold font-sans border transition-colors ${
-                                sduiSchemaIndex === sIdx
-                                  ? "bg-neon-teal/10 border-neon-teal text-neon-teal"
-                                  : "border-white/5 text-gray-400 hover:text-white"
-                              }`}
-                            >
-                              {sc.name}
-                            </button>
-                          ))}
-                        </div>
-                        <span className="text-[10px] text-gray-500 font-sans block mb-1">Schema JSON input:</span>
-                        <pre className="text-gray-300 overflow-x-auto select-none max-h-[180px] leading-relaxed">
-                          {JSON.stringify(SDUI_SCHEMAS[sduiSchemaIndex].schema, null, 2)}
-                        </pre>
-                      </div>
-                      <div className="pt-2 text-[9px] text-gray-600 font-sans leading-tight">
-                        *Changing schema prompts the UI layout to rebuild automatically.
-                      </div>
-                    </div>
-
-                    {/* Hydrated UI Form */}
-                    <div className="md:col-span-7 bg-obsidian-900/40 border border-white/5 rounded-2xl p-6 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between pb-2 border-b border-white/5 mb-4">
-                          <span className="text-[10px] text-gray-500 uppercase tracking-widest font-bold font-sans">2. Hydrated Form UI</span>
-                          <span className="px-2 py-0.5 bg-cyber-green/10 text-[9px] text-cyber-green border border-cyber-green/20 rounded font-semibold">Active</span>
-                        </div>
-
-                        <form onSubmit={handleSduiSubmit} className="space-y-4">
-                          <h4 className="text-sm font-bold text-white mb-2">{SDUI_SCHEMAS[sduiSchemaIndex].schema.title}</h4>
-                          
-                          {SDUI_SCHEMAS[sduiSchemaIndex].schema.fields.map((field, fIdx) => (
-                            <div key={fIdx} className="space-y-1.5">
-                              <label className="text-xs text-gray-400 font-semibold block">{field.label} {field.required && <span className="text-red-500">*</span>}</label>
-                              
-                              {field.type === "text" && (
-                                <input
-                                  type="text"
-                                  required={field.required}
-                                  placeholder={field.placeholder}
-                                  value={formData[field.name] || ""}
-                                  onChange={(e) => setFormData({...formData, [field.name]: e.target.value})}
-                                  className="w-full bg-obsidian-900 border border-white/5 text-xs text-white rounded-lg px-3 py-2 focus:border-neon-teal focus:outline-none transition-colors"
-                                />
-                              )}
-
-                              {field.type === "select" && (
-                                <select
-                                  value={formData[field.name] || ""}
-                                  onChange={(e) => setFormData({...formData, [field.name]: e.target.value})}
-                                  className="w-full bg-obsidian-900 border border-white/5 text-xs text-white rounded-lg px-3 py-2 focus:border-neon-teal focus:outline-none transition-colors"
-                                >
-                                  <option value="">Select option...</option>
-                                  {field.options.map((opt, oIdx) => (
-                                    <option key={oIdx} value={opt}>{opt}</option>
-                                  ))}
-                                </select>
-                              )}
-
-                              {field.type === "radio" && (
-                                <div className="flex gap-4">
-                                  {field.options.map((opt, oIdx) => (
-                                    <label key={oIdx} className="flex items-center gap-1.5 text-xs text-gray-400 cursor-pointer">
-                                      <input
-                                        type="radio"
-                                        name={field.name}
-                                        value={opt}
-                                        checked={formData[field.name] === opt}
-                                        onChange={() => setFormData({...formData, [field.name]: opt})}
-                                        className="accent-neon-teal"
-                                      />
-                                      {opt}
-                                    </label>
-                                  ))}
-                                </div>
-                              )}
-
-                              {field.type === "textarea" && (
-                                <textarea
-                                  required={field.required}
-                                  placeholder={field.placeholder}
-                                  value={formData[field.name] || ""}
-                                  onChange={(e) => setFormData({...formData, [field.name]: e.target.value})}
-                                  rows={2}
-                                  className="w-full bg-obsidian-900 border border-white/5 text-xs text-white rounded-lg px-3 py-2 focus:border-neon-teal focus:outline-none transition-colors resize-none"
-                                />
-                              )}
-                            </div>
-                          ))}
-
-                          <button
-                            type="submit"
-                            className="w-full bg-gradient-to-r from-neon-teal to-neon-violet text-obsidian-950 font-bold text-xs py-2 rounded-lg hover:shadow-[0_0_12px_rgba(0,221,255,0.2)] transition-all mt-4"
-                          >
-                            Submit Form Details
-                          </button>
-                        </form>
-                      </div>
-
-                      {/* Success notification block */}
-                      <AnimatePresence>
-                        {submittedForm && (
-                          <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="mt-4 p-3 bg-cyber-green/10 border border-cyber-green/20 rounded-lg flex items-center gap-2"
-                          >
-                            <Check className="w-4 h-4 text-cyber-green shrink-0" />
-                            <div>
-                              <p className="text-[11px] font-bold text-cyber-green">Success: SDUI Form Render Engine Parsed Data!</p>
-                              <pre className="text-[9px] font-mono text-gray-300 mt-1">{JSON.stringify(submittedForm)}</pre>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* SlideCraft AI Playground */}
-                {selectedProjectTab === "slidecraft" && (
-                  <motion.div
-                    key="slidecraft-playground"
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    className="flex flex-col gap-6"
-                  >
-                    {/* Prompt input bar */}
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Future of Web Interfaces..."
-                        value={slidecraftPrompt}
-                        onChange={(e) => setSlidecraftPrompt(e.target.value)}
-                        className="flex-1 bg-obsidian-900 border border-white/5 text-xs text-white rounded-xl px-4 py-2.5 focus:border-neon-violet focus:outline-none transition-colors"
-                      />
-                      <button
-                        onClick={handleSlideCraftGenerate}
-                        disabled={isGeneratingSlides}
-                        className="px-4 py-2.5 bg-gradient-to-r from-neon-violet to-neon-pink text-white font-semibold text-xs rounded-xl shadow-md flex items-center gap-2 hover:scale-102 transition-transform disabled:opacity-50 shrink-0"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        {isGeneratingSlides ? "Synthesizing..." : "Generate Deck"}
-                      </button>
-                    </div>
-
-                    {/* Slides Simulator Viewport */}
-                    <div className="bg-gradient-to-tr from-obsidian-900 to-obsidian-800/40 border border-white/5 rounded-2xl p-6 min-h-[220px] flex flex-col justify-between relative shadow-inner">
-                      {isGeneratingSlides ? (
-                        <div className="absolute inset-0 flex flex-col justify-center items-center bg-obsidian-950/75 backdrop-blur-sm z-20 rounded-2xl">
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
-                            className="w-10 h-10 border-4 border-neon-violet border-t-transparent rounded-full mb-3"
-                          />
-                          <p className="text-xs text-neon-violet font-mono animate-pulse">Invoking Gemini 2.5 Flash API & Structuring Slide Schema...</p>
-                        </div>
-                      ) : null}
-
-                      {/* Actual active slide */}
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={currentSlideIndex}
-                          initial={{ opacity: 0, x: 50 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -50 }}
-                          transition={{ duration: 0.3 }}
-                          className="space-y-4"
-                        >
-                          <span className="text-[9px] font-mono text-neon-violet font-semibold tracking-widest uppercase">
-                            SLIDE {currentSlideIndex + 1} OF 3
-                          </span>
-                          <h4 className="text-lg md:text-xl font-bold text-white leading-tight">
-                            {slidecraftSlides[currentSlideIndex].title}
-                          </h4>
-                          <ul className="space-y-2.5 text-xs text-gray-300 leading-relaxed font-sans pl-1">
-                            {slidecraftSlides[currentSlideIndex].points.map((pt, pIdx) => (
-                              <li key={pIdx} className="flex gap-2 items-start">
-                                <span className="w-1 h-1 rounded-full bg-neon-pink mt-1.5 shrink-0" />
-                                <span>{pt}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </motion.div>
-                      </AnimatePresence>
-
-                      {/* Carousel controls */}
-                      <div className="flex justify-between items-center mt-6 pt-4 border-t border-white/5">
-                        <span className="text-[10px] text-gray-500 font-mono">Gemini-2.5-Flash-Structured-Mode</span>
-                        <div className="flex gap-1">
-                          <button
-                            onClick={() => setCurrentSlideIndex(Math.max(0, currentSlideIndex - 1))}
-                            disabled={currentSlideIndex === 0}
-                            className="px-2.5 py-1 text-[10px] bg-obsidian-950 border border-white/5 rounded text-gray-400 hover:text-white disabled:opacity-30"
-                          >
-                            Prev
-                          </button>
-                          <button
-                            onClick={() => setCurrentSlideIndex(Math.min(2, currentSlideIndex + 1))}
-                            disabled={currentSlideIndex === 2}
-                            className="px-2.5 py-1 text-[10px] bg-obsidian-950 border border-white/5 rounded text-gray-400 hover:text-white disabled:opacity-30"
-                          >
-                            Next
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+            <div className="mt-8 pt-6 border-t border-white/5 flex flex-wrap gap-2">
+              {["React.js", "TypeScript", "React Hook Form", "JSON Schema", "SDUI Architecture"].map(t => (
+                <span key={t} className="px-2.5 py-1 bg-obsidian-950 text-xs font-semibold text-gray-400 rounded-md border border-white/5">
+                  {t}
+                </span>
+              ))}
             </div>
-          </div>
+          </motion.div>
+
+          {/* Case Study 2: SlideCraft AI */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.15 }}
+            className="bg-obsidian-900/80 border border-white/5 rounded-3xl p-8 backdrop-blur-sm flex flex-col justify-between hover:border-neon-violet/30 hover:shadow-[0_0_20px_rgba(139,92,246,0.05)] transition-all duration-300"
+          >
+            <div>
+              <div className="flex justify-between items-start">
+                <span className="text-xs font-bold font-mono text-neon-violet px-3 py-1 bg-neon-violet/10 rounded-full border border-neon-violet/20">
+                  Full Stack Platform
+                </span>
+                <span className="text-xs font-semibold px-2.5 py-1 bg-cyber-green/10 text-cyber-green rounded-full border border-cyber-green/20">
+                  Dual Caching Enabled
+                </span>
+              </div>
+              <h4 className="text-2xl md:text-3xl font-extrabold text-white mt-6">SlideCraft AI</h4>
+              <h5 className="text-sm text-gray-400 font-semibold mt-1">Presentation Generation Platform</h5>
+
+              <p className="text-gray-400 text-sm mt-5 leading-relaxed">
+                Launched an AI deck builder converting prompts to real-time editable presentation canvases by parsing JSON structures from Google Gemini 2.5 Flash API.
+              </p>
+
+              <div className="mt-8 space-y-4">
+                <div className="bg-obsidian-950/60 border border-white/5 rounded-2xl p-4">
+                  <span className="text-[10px] text-neon-violet font-mono font-bold tracking-widest block uppercase">// THE CHALLENGE</span>
+                  <p className="text-xs text-gray-400 mt-2 leading-relaxed">
+                    Maintaining sub-100ms UI sync and persistence during concurrent visual edits on slides, without triggering expensive server roundtrips.
+                  </p>
+                </div>
+
+                <div className="bg-obsidian-950/60 border border-white/5 rounded-2xl p-4">
+                  <span className="text-[10px] text-cyber-green font-mono font-bold tracking-widest block uppercase">// THE ARCHITECTURE & SOL</span>
+                  <p className="text-xs text-gray-400 mt-2 leading-relaxed">
+                    Engineered a dual database sync flow: IndexedDB for instant, zero-latency local state persistence & offline edits, combined with PostgreSQL background workers for server sync.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-white/5 flex flex-wrap gap-2">
+              {["React.js", "Gemini 2.5 Flash", "PostgreSQL", "IndexedDB", "REST API"].map(t => (
+                <span key={t} className="px-2.5 py-1 bg-obsidian-950 text-xs font-semibold text-gray-400 rounded-md border border-white/5">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </motion.div>
+
         </div>
       </section>
 
       {/* Skills Showcase Grid */}
-      <section id="skills" className="py-24 px-4 bg-obsidian-900/30 border-y border-white/5 relative">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
+      {/* Refactored Skills Section */}
+      <section id="skills" ref={skillsTargetRef} className="py-24 bg-obsidian-900/30 border-y border-white/5 relative overflow-hidden">
+        <div className="max-w-6xl mx-auto px-4 mb-16">
+          <div className="text-center">
             <h2 className="text-xs font-bold uppercase tracking-widest text-neon-teal">Expertise</h2>
             <h3 className="text-3xl md:text-5xl font-extrabold text-white mt-2">Technical Skills</h3>
             <p className="text-gray-400 text-sm max-w-xl mx-auto mt-4">
-              Toggle the filter below to view categorized capabilities and proficiency scores.
+              A comprehensive view of my technical capabilities. Scroll down to watch the layers slide dynamically.
             </p>
           </div>
+        </div>
 
-          {/* Filtering buttons */}
-          <div className="flex flex-wrap justify-center gap-2.5 mb-12">
-            {[
-              { id: "all", label: "All Skills" },
-              { id: "frontend", label: "Frontend", icon: Code },
-              { id: "backend", label: "Backend", icon: Cpu },
-              { id: "database", label: "Databases", icon: Database },
-              { id: "tools", label: "Tools & Utilities", icon: Wrench }
-            ].map((cat) => {
-              const IconComp = cat.icon
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`px-4 py-2 text-xs font-bold rounded-lg border transition-all flex items-center gap-1.5 ${
-                    activeCategory === cat.id
-                      ? "bg-neon-teal border-neon-teal text-obsidian-950 shadow-md shadow-neon-teal/15"
-                      : "border-white/5 text-gray-400 bg-obsidian-900/50 hover:text-white hover:border-white/10"
-                  }`}
+        {/* Scroll-linked sliding marquee rows */}
+        <div className="flex flex-col gap-5 w-full overflow-hidden select-none mb-20">
+          
+          {/* Row 1: Frontend (Translates left) */}
+          <div className="w-full flex">
+            <motion.div style={{ x: skillRow1X }} className="flex gap-4 whitespace-nowrap">
+              {[...SKILLS.frontend, ...SKILLS.frontend, ...SKILLS.frontend].map((skill, idx) => (
+                <div 
+                  key={`r1-${idx}`} 
+                  className="px-6 py-3 bg-obsidian-900 border border-white/5 rounded-full flex items-center gap-2 hover:border-neon-teal/40 hover:shadow-[0_0_15px_rgba(0,221,255,0.1)] transition-all cursor-default"
                 >
-                  {IconComp && <IconComp className="w-3.5 h-3.5" />}
-                  {cat.label}
-                </button>
-              )
-            })}
+                  <Code className="w-4 h-4 text-neon-teal" />
+                  <span className="text-sm font-semibold text-white">{skill.name}</span>
+                </div>
+              ))}
+            </motion.div>
           </div>
 
-          {/* Grid layout with Framer Motion Layout animations */}
-          <motion.div 
-            layout
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"
-          >
-            <AnimatePresence mode="popLayout">
-              {getFilteredSkills().map((skill) => (
-                <motion.div
-                  layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                  key={skill.name}
-                  className="bg-obsidian-900 border border-white/5 rounded-xl p-5 hover:border-neon-teal/30 hover:shadow-[0_0_12px_rgba(0,221,255,0.05)] transition-all flex flex-col justify-between group"
+          {/* Row 2: Backend & Database (Translates right) */}
+          <div className="w-full flex">
+            <motion.div style={{ x: skillRow2X }} className="flex gap-4 whitespace-nowrap">
+              {[...SKILLS.backend, ...SKILLS.database, ...SKILLS.backend, ...SKILLS.database].map((skill, idx) => (
+                <div 
+                  key={`r2-${idx}`} 
+                  className="px-6 py-3 bg-obsidian-900 border border-white/5 rounded-full flex items-center gap-2 hover:border-neon-violet/40 hover:shadow-[0_0_15px_rgba(139,92,246,0.1)] transition-all cursor-default"
                 >
-                  <div>
-                    <h4 className="text-white text-sm md:text-base font-semibold group-hover:text-neon-teal transition-colors">
-                      {skill.name}
-                    </h4>
-                  </div>
-                  
-                  {/* Skill level indicator */}
-                  <div className="mt-4">
-                    <div className="flex justify-between items-center text-[10px] text-gray-500 mb-1 font-mono font-bold">
-                      <span>Proficiency</span>
-                      <span className="text-gray-400 group-hover:text-neon-teal">{skill.level}%</span>
-                    </div>
-                    <div className="w-full h-1 bg-obsidian-950 rounded-full overflow-hidden">
-                      <motion.div 
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${skill.level}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, ease: "easeOut" }}
-                        className="h-full bg-gradient-to-r from-neon-teal to-neon-violet"
-                      />
-                    </div>
-                  </div>
-                </motion.div>
+                  <Cpu className="w-4 h-4 text-neon-violet" />
+                  <span className="text-sm font-semibold text-white">{skill.name}</span>
+                </div>
               ))}
-            </AnimatePresence>
+            </motion.div>
+          </div>
+
+          {/* Row 3: Tools (Translates left) */}
+          <div className="w-full flex">
+            <motion.div style={{ x: skillRow3X }} className="flex gap-4 whitespace-nowrap">
+              {[...SKILLS.tools, ...SKILLS.tools, ...SKILLS.tools].map((skill, idx) => (
+                <div 
+                  key={`r3-${idx}`} 
+                  className="px-6 py-3 bg-obsidian-900 border border-white/5 rounded-full flex items-center gap-2 hover:border-neon-pink/40 hover:shadow-[0_0_15px_rgba(236,72,153,0.1)] transition-all cursor-default"
+                >
+                  <Wrench className="w-4 h-4 text-neon-pink" />
+                  <span className="text-sm font-semibold text-white">{skill.name}</span>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+
+        </div>
+
+        {/* Staggered category bento cards */}
+        <div className="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          {/* Card 1: Frontend Architecture (Slides in from Left) */}
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6 }}
+            className="bg-gradient-to-br from-obsidian-900 to-obsidian-900/40 border border-white/5 rounded-3xl p-8 backdrop-blur-sm relative group hover:border-neon-teal/20 transition-colors"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-3 bg-neon-teal/10 rounded-2xl text-neon-teal">
+                <Code className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="text-xl font-bold text-white">Frontend Architecture</h4>
+                <p className="text-xs text-gray-500 font-mono mt-0.5">Component libraries & layouts</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              {SKILLS.frontend.map(skill => (
+                <div key={skill.name} className="px-3 py-1.5 bg-obsidian-950 border border-white/5 text-xs font-semibold text-gray-300 rounded-xl hover:text-neon-teal transition-colors">
+                  {skill.name}
+                </div>
+              ))}
+            </div>
           </motion.div>
+
+          {/* Card 2: Backend Core (Slides in from Right) */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6 }}
+            className="bg-gradient-to-br from-obsidian-900 to-obsidian-900/40 border border-white/5 rounded-3xl p-8 backdrop-blur-sm relative group hover:border-neon-violet/20 transition-colors"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-3 bg-neon-violet/10 rounded-2xl text-neon-violet">
+                <Cpu className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="text-xl font-bold text-white">Backend Engineering</h4>
+                <p className="text-xs text-gray-500 font-mono mt-0.5">REST APIs & Server-Driven Logics</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              {SKILLS.backend.map(skill => (
+                <div key={skill.name} className="px-3 py-1.5 bg-obsidian-950 border border-white/5 text-xs font-semibold text-gray-300 rounded-xl hover:text-neon-violet transition-colors">
+                  {skill.name}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Card 3: Databases & Caching (Slides in from Left) */}
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6 }}
+            className="bg-gradient-to-br from-obsidian-900 to-obsidian-900/40 border border-white/5 rounded-3xl p-8 backdrop-blur-sm relative group hover:border-neon-pink/20 transition-colors"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-3 bg-neon-pink/10 rounded-2xl text-neon-pink">
+                <Database className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="text-xl font-bold text-white">Database & Persistence</h4>
+                <p className="text-xs text-gray-500 font-mono mt-0.5">Data Layers & Local Cache Structures</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              {SKILLS.database.map(skill => (
+                <div key={skill.name} className="px-3 py-1.5 bg-obsidian-950 border border-white/5 text-xs font-semibold text-gray-300 rounded-xl hover:text-neon-pink transition-colors">
+                  {skill.name}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Card 4: Dev Tools & Automation (Slides in from Right) */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6 }}
+            className="bg-gradient-to-br from-obsidian-900 to-obsidian-900/40 border border-white/5 rounded-3xl p-8 backdrop-blur-sm relative group hover:border-cyber-green/20 transition-colors"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-3 bg-cyber-green/10 rounded-2xl text-cyber-green">
+                <Wrench className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="text-xl font-bold text-white">Developer Tooling</h4>
+                <p className="text-xs text-gray-500 font-mono mt-0.5">Build pipelines & Debug toolkits</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              {SKILLS.tools.map(skill => (
+                <div key={skill.name} className="px-3 py-1.5 bg-obsidian-950 border border-white/5 text-xs font-semibold text-gray-300 rounded-xl hover:text-cyber-green transition-colors">
+                  {skill.name}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
         </div>
       </section>
 
