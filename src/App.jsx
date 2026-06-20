@@ -1,7 +1,8 @@
-function App() {
+import LandingPage from './landingPage.jsx'
 
+function App() {
   return (
-    <div>hello world</div>
+    <LandingPage />
   )
 }
 

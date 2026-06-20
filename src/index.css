@@ -1,1 +1,110 @@
 @import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+
+@theme {
+  --font-sans: 'Outfit', 'Inter', sans-serif;
+  
+  /* Obsidian Color Scheme */
+  --color-obsidian-950: #05070c;
+  --color-obsidian-900: #0b0f19;
+  --color-obsidian-800: #161f30;
+  --color-obsidian-700: #1f2c45;
+  
+  /* Accents */
+  --color-neon-teal: #0df;
+  --color-neon-violet: #8b5cf6;
+  --color-neon-pink: #ec4899;
+  --color-cyber-green: #10b981;
+}
+
+/* Base custom styles */
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-obsidian-950);
+  color: #f3f4f6;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-obsidian-950);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-obsidian-800);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-neon-teal);
+  box-shadow: 0 0 8px var(--color-neon-teal);
+}
+
+/* Background Grids and Shapes */
+.bg-grid-pattern {
+  background-size: 50px 50px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+}
+
+.bg-dot-pattern {
+  background-size: 30px 30px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+/* Glowing animations */
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(1.05);
+  }
+}
+
+.animate-pulse-glow-teal {
+  animation: pulseGlow 10s ease-in-out infinite;
+}
+
+.animate-pulse-glow-violet {
+  animation: pulseGlow 12s ease-in-out infinite alternate;
+}
+
+/* Custom neon border hover effect */
+.neo-border-glow {
+  transition: all 0.3s ease-in-out;
+}
+
+.neo-border-glow:hover {
+  box-shadow: 0 0 15px rgba(0, 221, 255, 0.3);
+  border-color: var(--color-neon-teal);
+}
+
+.text-gradient {
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(135deg, var(--color-neon-teal), var(--color-neon-violet));
+}
+
+.text-gradient-pink {
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(135deg, var(--color-neon-violet), var(--color-neon-pink));
+}
